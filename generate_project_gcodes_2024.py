@@ -9,10 +9,10 @@ import os
 import re
 
 # Project and model size
-project = 'altasnowbird'
+project = 'whitney'
 dimensions = {
     'height':140,
-    'thickness':30,
+    'thickness':32,
     'rotate':0,
 }
 
@@ -51,7 +51,7 @@ for dx in xy_offsets:
 
 # Create gcode
 kwargs = {
-    'feed_rate' : 2500,
+    'feed_rate' : 2000,
     'zsafe'     : 5,
     'xsafe'     : -20
 }
@@ -68,7 +68,7 @@ roughing.save( os.path.join('Projects', project, 'roughing.nc'))
 # %% Smoothing
 print(f'Generating smoothing gcode...')
 tool_diameter   = 4
-stepover_frac   = 0.3
+stepover_frac   = 0.2
 stepover        = tool_diameter*stepover_frac
 
 xs, ys          = ucnc.get_spiral_points(stepover, dimensions)
@@ -95,7 +95,7 @@ paths           = usvg.get_svg_paths(svg_path, dimensions)
 xysep           = 0.25
 
 # For each line, apply regex to look for X or Y value, then append z
-laser           = gcode_manager(feed_rate = 700)
+laser           = gcode_manager(feed_rate = 900)
 
 for path in paths:
     # if path[1]['stroke-width']>.3:
@@ -130,17 +130,25 @@ laser.save(os.path.join('Projects', project, 'runs.nc'))
 logo    = gcode_manager(feed_rate = 900)
 
 
-# name    = 'logo'
-# x0      = 14.45
-# y0      = -(80.643+51.65)
+# name    = 'alta_logo'
+# x0      = 4.3
+# y0      = -(5.4 + 40)
 
-name    = 'fisher'
-x0      = 190
-y0      = -(117.5+15.25)
+# name    = 'snowbird_logo'
+# x0      = 190
+# y0      = -(3.5 + 40)
+
+name    = 'logos'
+x0      = 0
+y0      = -(140)
+
+# name    = 'fisher'
+# x0      = 145.5
+# y0      = -(7+13)
 
 # name    = 'text'
 # x0      = 0
-# y0      = -140.9
+# y0      = -150.3
 
 
 # Read gcode from lasergrbl file, add zs and offset
@@ -169,10 +177,6 @@ for line in lines:
         zcur    = ucnc.apply_interpolation(z_interp, xcur, ycur, dimensions)
         logo.gcode += f'G{gcur:.0f} X{xcur:.2f} Y{ycur:.2f} Z{zcur:.2f}\n'
 logo.save( os.path.join('Projects', project, f'{name}.nc'))
-
-
-
-
 
 
 

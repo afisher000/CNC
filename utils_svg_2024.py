@@ -53,6 +53,9 @@ def get_svg_paths(svg_path, dimensions):
 
             stroke_width = float(styles['stroke-width'])
             styles['stroke-width'] = stroke_width
+            
+            if 'stroke-dasharray' not in styles:
+                continue
             dasharray = styles['stroke-dasharray']
             if dasharray=='none':
                 styles['stroke-dasharray'] = None
@@ -184,11 +187,13 @@ def add_points_to_path(path, max_distance):
     npoints = np.ceil(distances/max_distance+1).astype(int)
     
     # Loop over moves in path, extend with new discretized paths
-    new_xs = []
-    new_ys = []
+    new_xs = [xs[0]]
+    new_ys = [ys[0]]
     for j in range(len(distances)):
-        new_xs.extend( np.linspace(xs[j], xs[j+1], npoints[j]) )
-        new_ys.extend( np.linspace(ys[j], ys[j+1], npoints[j]) )
+        segment_xs = np.linspace(xs[j], xs[j+1], npoints[j])
+        segment_ys = np.linspace(ys[j], ys[j+1], npoints[j])
+        new_xs.extend( segment_xs[1:] )
+        new_ys.extend( segment_ys[1:] )
 
     return np.array(new_xs), np.array(new_ys)
     

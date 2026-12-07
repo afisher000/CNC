@@ -26,17 +26,20 @@ def compute_surface_interpolants(project, dimensions):
          
     # Define height of model and print
     if dimensions['rotate'] in [90, 270]:
-        if hasattr(dimensions, 'width'):
+        if 'width' in dimensions:
             dimensions['height'] = dimensions['width'] * (ne['lng']-sw['lng']) / (ne['lat']-sw['lat'])
         else:
             dimensions['width'] = dimensions['height'] * (ne['lat']-sw['lat']) / (ne['lng']-sw['lng'])
     else:
-        if hasattr(dimensions, 'width'):
+        if 'width' in dimensions:
             dimensions['height'] = dimensions['width'] * (ne['lat']-sw['lat']) / (ne['lng']-sw['lng']) 
         else:
             dimensions['width'] = dimensions['height'] * (ne['lng']-sw['lng']) / (ne['lat']-sw['lat'])
     
-    print(f"\tDimensions:\n\t\tXwidth = {dimensions['width']:.1f}mm\n\t\tYheight = {dimensions['height']:.1f}mm\n\t\tZthickness = {dimensions['thickness']:.1f}mm")
+    print(f"\tDimensions:")
+    print(f"\t\tXwidth = {dimensions['width']:.1f}mm")
+    print(f"\t\tYheight = {dimensions['height']:.1f}mm")
+    print(f"\t\tZthickness = {dimensions['thickness']:.1f}mm")
     
     # Compute gradients    
     row_gradients = (z_ft[1:-1,2:] - z_ft[1:-1,:-2])/2
@@ -55,7 +58,6 @@ def compute_surface_interpolants(project, dimensions):
     gradients = gaussian_filter(gradients, 2)
 
     # Define interpolations to map x,y [mm] to z [mm] or gradient [mm/mm]
-
     y_mm = -1*np.array(range(Ny)) * (1/Y_mm_to_px)
     x_mm = +1*np.array(range(Nx)) * (1/X_mm_to_px)
 
@@ -63,6 +65,12 @@ def compute_surface_interpolants(project, dimensions):
     z_interp        = RegularGridInterpolator( (np.flip(y_mm), x_mm), np.flip(z_mm, axis=0) )
     gradient_interp = RegularGridInterpolator( (np.flip(y_mm), x_mm), np.flip(gradients, axis=0) )
     
+    # Plot visual
+    plt.figure()
+    plt.pcolor(x_mm, y_mm, z_mm)
+    plt.colorbar(label="values")
+
+
     return z_interp, gradient_interp, dimensions
 
 def get_GPS_coords(project):
@@ -137,7 +145,7 @@ def get_elevation_data(sw, ne):
                 idxLng = (NPOINTS-1)*jLng
                 all_elevations[idxLat:idxLat+NPOINTS, idxLng:idxLng+NPOINTS] = tile_data
             else:
-                raise FileNotFoundError(f'File {hgt_file} was not found.')
+                raise FileNotFoundError(f'File {hgt_file} was not found. Download at https://dwtkns.com/srtm30m/')
                 
                     
     # Return elevations between GPS coords

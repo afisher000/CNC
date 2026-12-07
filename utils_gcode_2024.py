@@ -52,7 +52,7 @@ class gcode_manager():
 
         # Make directory if it does not exist
         directory = os.path.dirname(file)
-        if not os.path.exists(directory):
+        if directory and (not os.path.exists(directory)):
             os.makedirs(directory)
 
         
@@ -69,7 +69,7 @@ class gcode_manager():
         return
     
 
-    def add_path(self, xs, ys, zs, laser=False, roughing=False, dasharray='none'):
+    def add_path(self, xs, ys, zs, laser=False, roughing=False, dasharray=None):
         # Even if not using laser, might as well turn it on to simplify code?
 
         ''' Add commands to move along specified path'''
